@@ -1,0 +1,70 @@
+name: Verify TimeLens v1.1.1
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: timelens-verify-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Run the full reproduction and explorer tests
+        env:
+          OPENBLAS_NUM_THREADS: '1'
+        run: |
+          python -m pip install -r requirements.txt numpy==2.3.5
+          python -u verify.py
+          node explorer/check.js
+      - name: Open the replay in headless Chrome
+        run: |
+          google-chrome --headless --disable-gpu --dump-dom "file://$PWD/reproduced/TimeLens.html#view=long&year=2009&pool=7&mode=continuous" > "$RUNNER_TEMP/replay.html"
+          python - <<'PY'
+          from pathlib import Path
+          import os, re
+          dom = (Path(os.environ["RUNNER_TEMP"]) / "replay.html").read_text()
+          rendered = re.sub(r"<script\b[^>]*>.*?</script>", "", dom, flags=re.S | re.I)
+          assert "<h1>Where did the difference come from?</h1>" in rendered
+          assert rendered.count("data-long-year=") == 43
+          assert "Without 2009" in rendered and "−0.00923" in rendered
+          PY
+      - name: Check the stability views in headless Chrome
+        run: |
+          google-chrome --headless --disable-gpu --dump-dom "file://$PWD/reproduced/TimeLens.html#view=stability&test=drop&year=2000&drop=0" > "$RUNNER_TEMP/omission.html"
+          google-chrome --headless --disable-gpu --window-size=390,844 --dump-dom "file://$PWD/reproduced/TimeLens.html#view=stability&test=windows&anchor=1&width=24" > "$RUNNER_TEMP/windows.html"
+          python - <<'PY'
+          from pathlib import Path
+          import os, re
+          def rendered(name):
+              dom = (Path(os.environ["RUNNER_TEMP"]) / name).read_text()
+              return re.sub(r"<script\b[^>]*>.*?</script>", "", dom, flags=re.S | re.I)
+          trial = rendered("omission.html")
+          assert "<h1>How stable is the model choice?</h1>" in trial
+          assert trial.count("data-drop=") == 24
+          assert "+0.00175 pp" in trial and "−0.00273 pp" in trial
+          windows = rendered("windows.html")
+          assert "Does selection beat a fixed rule?" in windows
+          assert "0.49634" in windows
+          PY
+      - name: Compare the offline explorer with the regenerated HTML
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          html = Path("reproduced/TimeLens.html").read_bytes()
+          assert b"v1.1.1" in html
+          assert Path("docs/TimeLens.html").read_bytes() == html
+          PY

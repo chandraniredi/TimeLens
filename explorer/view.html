@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TimeLens — Model Selection Stability in Economic Forecasting</title>
+<style>/*STYLE*/</style>
+</head>
+<body>
+<header><div class="wrap mast">
+<div class="word">TimeLens <span>— Model Selection Stability in Economic Forecasting</span></div>
+<div class="owner">Chandra Niredi</div>
+</div></header>
+<main class="wrap">
+<noscript><h1>TimeLens — Model Selection Stability in Economic Forecasting</h1><p>Updating historical inputs changed three of twelve annual model choices for US industrial production in 1992–2003. Excluding 2000 from scoring reversed the average gain. See research/README.md for the study.</p><p>For US payrolls in 2013–2024, updating historical inputs changed six of twelve annual choices. Omitting 2020 from scoring reversed the average error gap. See REPORT.md for the payroll study. The interactive controls require JavaScript.</p></noscript>
+<div id="interactive" hidden>
+<div class="mast nav" role="group" aria-label="Research views">
+<button data-view="transfer" aria-pressed="true">Model selection</button>
+<button data-view="stability" aria-pressed="false">Stability</button>
+<button data-view="long" aria-pressed="false">43-year replay</button>
+<button data-view="sensitivity" aria-pressed="false">Sensitivity</button>
+<button data-view="time" aria-pressed="false">Time machine</button>
+<button data-view="revisions" aria-pressed="false">Revisions</button>
+<button data-view="lab" aria-pressed="false">ML lab</button>
+<button data-view="evidence" aria-pressed="false">Evidence</button>
+</div>
+<div id="warning" role="alert" hidden></div>
+<div class="controls" id="monthly">
+<label>Target month<select id="date"></select></label>
+<label class="track"><span>Timeline</span><input id="timeline" aria-label="Target month timeline" type="range" min="0" max="143" value="0"></label>
+<label>Model<select id="model"><option value="ridge2">Ridge · 2 lags</option><option value="ols2">OLS · 2 lags</option><option value="ar1">AR · 1 lag</option><option value="mean2">2-month mean</option><option value="persistence">Persistence</option></select></label>
+</div>
+<section id="view" aria-label="Research panel"></section>
+<div id="status" role="status" class="sr"></div>
+</div>
+<footer><div>v1.1.1 &nbsp;·&nbsp; Historical simulation &nbsp;·&nbsp; <a href="https://www.bls.gov/web/empsit/cesnaicsrev.htm">BLS payrolls</a> and <a href="https://www.federalreserve.gov/releases/g17/revhist.htm">Federal Reserve G.17</a><br>Payroll changes in thousands of jobs. Industrial production growth errors in percentage points.</div>
+<div>In the project folder, see research/README.md for the study and research/overlap.md for the effect of one score on two annual rankings.</div></footer>
+</main>
+<script type="application/json" id="data">PAYLOAD</script>
+<script>'use strict';
+/*TRANSFER*/
+/*SENSITIVITY*/
+/*HISTORY*/
+/*STABILITY*/
+/*LOGIC*/</script>
+</body></html>
